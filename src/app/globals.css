@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 98%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 262 83% 58%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 262 83% 58%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 273 100% 3%;
+    --foreground: 273 20% 98%;
+    --card: 273 60% 7%;
+    --card-foreground: 273 20% 98%;
+    --popover: 273 60% 7%;
+    --popover-foreground: 273 20% 98%;
+    --primary: 275 100% 45%;
+    --primary-foreground: 273 20% 98%;
+    --secondary: 273 30% 12%;
+    --secondary-foreground: 273 20% 98%;
+    --muted: 273 30% 12%;
+    --muted-foreground: 273 20% 65%;
+    --accent: 271 76% 53%;
+    --accent-foreground: 273 20% 98%;
+    --destructive: 0 62% 35%;
+    --destructive-foreground: 273 20% 98%;
+    --border: 273 30% 15%;
+    --input: 273 30% 15%;
+    --ring: 271 76% 53%;
+    --chart-1: 271 76% 53%;
+    --chart-2: 275 100% 45%;
+    --chart-3: 199 89% 48%;
+    --chart-4: 47 95% 50%;
+    --chart-5: 340 75% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline tracking-tight;
+  }
+}
+
+.glass-card {
+  @apply bg-card/80 backdrop-blur-xl border border-border shadow-sm dark:bg-card/40 dark:border-white/5 dark:shadow-2xl;
+}
+
+.gradient-bg {
+  background: radial-gradient(circle at top left, hsla(var(--primary), 0.05), transparent),
+              radial-gradient(circle at bottom right, hsla(var(--accent), 0.05), transparent),
+              hsl(var(--background));
+}
+
+.dark .gradient-bg {
+  background: radial-gradient(circle at top left, hsl(273 100% 10%), transparent),
+              radial-gradient(circle at bottom right, hsl(275 100% 5%), transparent),
+              hsl(var(--background));
+}
+
+.premium-btn {
+  @apply transition-all duration-300 active:scale-95 hover:shadow-lg hover:shadow-primary/10 dark:hover:shadow-primary/20;
+}
+
+.progress-ring {
+  transition: stroke-dashoffset 0.35s;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-muted rounded-full dark:bg-white/10;
+}

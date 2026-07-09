@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CORE PHILOSOPHY
+     * This ruleset enforces a strict user-ownership model for a fitness tracking application.
+     * It ensures that sensitive biometric, workout, and diet data is only accessible to the
+     * authenticated user who created it.
+     */
+
+    // --- Helper Functions ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Workouts logged by the user.
+       */
+      match /workout_logs/{logId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Food entries logged by the user.
+       */
+      match /food_entries/{entryId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Weight history logged by the user.
+       */
+      match /weight_history/{historyId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Original schema-defined collections for future-proofing.
+       */
+      match /custom_food_definitions/{foodDefinitionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+      }
+
+      match /meal_presets/{mealPresetId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+
+        match /items/{mealPresetItemId} {
+          allow get, list: if isOwner(userId);
+          allow create, update, delete: if isOwner(userId);
+        }
+      }
+
+      match /daily_meal_logs/{dailyMealLogId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+
+        match /food_consumptions/{dailyFoodConsumptionId} {
+          allow get, list: if isOwner(userId);
+          allow create, update, delete: if isOwner(userId);
+        }
+      }
+
+      match /workout_plans/{workoutPlanId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+
+        match /exercises/{workoutPlanExerciseId} {
+          allow get, list: if isOwner(userId);
+          allow create, update, delete: if isOwner(userId);
+        }
+      }
+
+      match /workout_sessions/{workoutSessionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+
+        match /exercise_logs/{workoutExerciseLogId} {
+          allow get, list: if isOwner(userId);
+          allow create, update, delete: if isOwner(userId);
+
+          match /set_logs/{setLogId} {
+            allow get, list: if isOwner(userId);
+            allow create, update, delete: if isOwner(userId);
+          }
+        }
+      }
+
+      match /body_measurements/{bodyMeasurementId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+      }
+
+      match /daily_metric_logs/{dailyMetricLogId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    match /global_food_definitions/{foodDefinitionId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    match /global_exercise_definitions/{exerciseDefinitionId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+  }
+}

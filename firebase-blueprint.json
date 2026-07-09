@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Stores core user profile information, fitness goals, and automatically calculated daily macro targets.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "age": {
+          "type": "number",
+          "description": "The user's age in years."
+        },
+        "gender": {
+          "type": "string",
+          "description": "The user's self-reported gender (e.g., Male, Female, Other)."
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "The user's height in centimeters."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "The user's current or last recorded body weight in kilograms."
+        },
+        "activityLevel": {
+          "type": "string",
+          "description": "The user's self-reported physical activity level."
+        },
+        "fitnessGoal": {
+          "type": "string",
+          "description": "The user's primary fitness goal."
+        },
+        "workoutExperience": {
+          "type": "string",
+          "description": "The user's self-reported workout experience level."
+        },
+        "lastAdjustmentDate": {
+          "type": "string",
+          "description": "ISO timestamp of the last time calories were automatically adjusted based on weight trends.",
+          "format": "date-time"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "description": "Timestamp of the user's last login.",
+          "format": "date-time"
+        },
+        "workoutConsistencyStreak": {
+          "type": "number",
+          "description": "The number of consecutive days the user has logged activity."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "age",
+        "gender",
+        "heightCm",
+        "weightKg",
+        "activityLevel",
+        "fitnessGoal",
+        "workoutExperience",
+        "lastLoginAt",
+        "workoutConsistencyStreak"
+      ]
+    },
+    "FoodDefinition": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FoodDefinition",
+      "type": "object",
+      "description": "Defines individual food items.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "caloriesPer100g": { "type": "number" },
+        "proteinPer100g": { "type": "number" },
+        "carbsPer100g": { "type": "number" },
+        "fatPer100g": { "type": "number" },
+        "isCustom": { "type": "boolean" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "name", "caloriesPer100g", "proteinPer100g", "carbsPer100g", "fatPer100g", "isCustom"]
+    },
+    "DailyMealLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DailyMealLog",
+      "type": "object",
+      "description": "Records a specific meal instance.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "mealType": { "type": "string" }
+      },
+      "required": ["id", "userId", "date", "mealType"]
+    },
+    "WeightHistory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WeightHistoryEntry",
+      "type": "object",
+      "description": "Records a specific weight measurement.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "weight": { "type": "number" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["id", "userId", "date", "weight", "timestamp"]
+    }
+  },
+  "auth": {
+    "providers": ["password", "anonymous", "google"]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": { "$ref": "#/backend/entities/UserProfile" },
+          "description": "Stores core user profile information."
+        }
+      },
+      {
+        "path": "/users/{userId}/weight_history/{historyId}",
+        "definition": {
+          "entityName": "WeightHistoryEntry",
+          "schema": { "$ref": "#/backend/entities/WeightHistory" },
+          "description": "Weight entries for trend analysis."
+        }
+      }
+    ]
+  }
+}
